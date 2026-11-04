@@ -5,25 +5,70 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>JHORKA IT</title>
-    <link
+    <meta name="theme-color" content="#090a0c">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preload" as="style"
         href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fraunces:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="jhorka.css">
+        onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fraunces:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap"></noscript>
+    <style>
+        *,*::before,*::after{box-sizing:border-box}
+        html{background:#090a0c}
+        body{margin:0;background:#090a0c;color:#e8eaf0;font:1.05rem/1.6 'Source Sans 3',Arial,sans-serif}
+        img{max-width:100%}
+        [hidden]{display:none!important}
+        .container{width:min(1180px,calc(100% - 48px));margin-inline:auto}
+        .site-header{position:sticky;top:0;z-index:50}
+        .nav{display:flex;align-items:center;gap:22px;min-height:72px;padding:10px 0}
+        .logo-img{width:34px;height:34px}
+        .hero{min-height:610px;display:grid;align-items:center;padding:clamp(76px,10vw,126px) 0}
+        .hero-in{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+        .hero-img{display:block;width:100%;height:auto;aspect-ratio:520/400}
+        .section{padding:42px 0}
+        .grid{display:grid;gap:20px}
+        #featured-courses{min-height:550px;grid-template-columns:repeat(3,minmax(0,1fr))}
+        .site-footer{min-height:400px;padding-top:58px}
+        .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.4fr;gap:28px}
+        .copy{min-height:60px}
+        @media(max-width:1000px){
+            #featured-courses{min-height:1100px;grid-template-columns:repeat(2,minmax(0,1fr))}
+            .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        }
+        @media(max-width:760px){
+            .hero{min-height:0;padding:66px 0 54px}
+            .hero-in{grid-template-columns:minmax(0,1fr);gap:34px}
+            .fgrid{grid-template-columns:minmax(0,1fr)}
+            .site-footer{min-height:680px}
+        }
+        @media(max-width:560px){
+            .container{width:calc(100% - 36px)}
+            .hero{padding:58px 0 46px}
+            .section{padding:36px 0}
+            #featured-courses{grid-template-columns:minmax(0,1fr)}
+            .site-footer{min-height:1100px}
+        }
+    </style>
+    <link rel="preload" href="jhorka.css" as="style">
+    <link rel="stylesheet" href="jhorka.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="jhorka.css"></noscript>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 
 <body>
     <header class="site-header">
-        <div class="container nav"><a class="logo" href="#index"><img class="logo-img"
-                    src="favicon.svg"
-                    alt="" width="34" height="34">JHORKA IT</a> <button class="nav-toggle" aria-label="Toggle menu"
+        <div class="container nav"><a class="logo" href="#index"><img class="logo-img" src="favicon.svg" alt=""
+                    width="34" height="34">JHORKA IT</a> <button class="nav-toggle" aria-label="Toggle menu"
                 aria-expanded="false">☰</button>
             <nav class="nav-links" aria-label="Main">
                 <ul>
                     <li><a href="#index" class="active">Home</a></li>
                     <li><a href="#about">About Us</a></li>
                     <li class="has-dd"><a href="#courses">Courses</a><button class="dd-btn"
-                            aria-label="Open Courses menu" aria-expanded="false" aria-controls="courses-menu">&#9662;</button>
+                            aria-label="Open Courses menu" aria-expanded="false"
+                            aria-controls="courses-menu">&#9662;</button>
                         <ul class="dd" id="courses-menu">
                             <li><a href="#courses">All Courses</a></li>
                             <li><a href="#course-details">Course Details</a></li>
@@ -148,12 +193,12 @@
                 <div class="container">
                     <h2>Meet Our Team</h2>
                     <p class="lead">The Team Behind JHORKA IT</p>
-                    <div class="grid g3">
+                    <div class="grid g3 team-preview-grid">
                         <article class="card team-card">
                             <div class="team-card-visual">
                                 <img class="team-photo" src="images/taisir_suit.jpeg"
                                     alt="Profile image placeholder for Member 1" loading="lazy">
-                                <p class="team-role">Project Manager &amp; Lead Developer</p>
+                                <p class="team-role">Project Leader & Frontend Developer</p>
                                 <div class="team-card-identity">
                                     <h3>TAISIR KABIR</h3>
                                     <p class="student_id">ID: 252004822e</p>
@@ -188,7 +233,23 @@
                                 </div>
                             </div>
                             <div class="team-card-details">
-                                <p>Developed Database structures and tested pages, links, forms, and responsive layouts.</p>
+                                <p>Developed Database structures and tested pages, links, forms, and responsive layouts.
+                                </p>
+                            </div>
+                        </article>
+                        <article class="card team-card">
+                            <div class="team-card-visual">
+                                <img class="team-photo" src="images/sakawat.jpeg"
+                                    alt="Profile image placeholder for Member 3" loading="lazy">
+                                <p class="team-role">Content &amp; Quality Assurance Specialist</p>
+                                <div class="team-card-identity">
+                                    <h3>Shakhawat Hossain</h3>
+                                    <p class="student_id">ID: 252002722e</p>
+                                </div>
+                            </div>
+                            <div class="team-card-details">
+                                <p>Created and maintained high-quality content for the website, ensuring accuracy and
+                                    consistency.</p>
                             </div>
                         </article>
                     </div>
@@ -486,11 +547,14 @@
                     <h2>Request a consultation</h2>
                     <form class="form card" id="consult" data-validate novalidate>
                         <div class="field"><label for="consult-name">Full name *</label><input id="consult-name"
-                                name="name" type="text" required><span class="err"></span></div>
+                                name="name" type="text" minlength="3" maxlength="80" autocomplete="name"
+                                required><span class="err" id="consult-name-error" aria-live="polite"></span></div>
                         <div class="field"><label for="consult-email">Email *</label><input id="consult-email"
-                                name="email" type="email" required><span class="err"></span></div>
+                                name="email" type="email" maxlength="254" autocomplete="email"
+                                required><span class="err" id="consult-email-error" aria-live="polite"></span></div>
                         <div class="field"><label for="consult-phone">Phone *</label><input id="consult-phone"
-                                name="phone" type="tel" required><span class="err"></span></div>
+                                name="phone" type="tel" maxlength="11" inputmode="numeric" autocomplete="tel"
+                                required><span class="err" id="consult-phone-error" aria-live="polite"></span></div>
                         <div class="field"><label for="consult-interest">Interest *</label><select id="consult-interest"
                                 name="interest" required>
                                 <option value="">Choose...</option>
@@ -499,9 +563,10 @@
                                 <option>Cybersecurity</option>
                                 <option>Data</option>
                                 <option>Not sure</option>
-                            </select><span class="err"></span></div>
+                            </select><span class="err" id="consult-interest-error" aria-live="polite"></span></div>
                         <div class="field"><label for="consult-message">Message</label><textarea id="consult-message"
-                                name="message" rows="4"></textarea><span class="err"></span></div><button
+                                name="message" rows="4" maxlength="1000"></textarea><span class="err"
+                                id="consult-message-error" aria-live="polite"></span></div><button
                             class="btn btn-primary" type="submit">Request consultation</button>
                         <p class="msg" role="status"></p>
                     </form>
@@ -562,84 +627,115 @@
             </section>
             <section class="section team-section">
                 <div class="container">
-                    <h2 class="sr">The three founding team members</h2>
+                    <h2 class="sr">All four team members</h2>
                     <div class="team-showcase">
                         <article class="premium-team-card">
                             <div class="premium-team-visual">
-                                <img class="premium-team-photo" src="images/taisir_suit.jpeg"
-                                    alt="Taisir Kabir" loading="lazy">
-                                <p class="team-role">Project Manager &amp; Lead Developer</p>
+                                <img class="premium-team-photo" src="images/taisir_suit.jpeg" alt="Taisir Kabir"
+                                    loading="lazy">
+                                <p class="team-role">Project Leader & Frontend Developer</p>
                                 <div class="premium-team-identity">
                                     <h3>Taisir Kabir</h3>
                                     <p class="student_id">ID: 252004822e</p>
                                 </div>
                             </div>
                             <div class="premium-team-panel">
-                                <p class="team-description">Led the planning and coordination that brought the JHORKA IT website together.</p>
+                                <p class="team-description">
+                                    Led website development and coordinated the overall project activities.
+                                </p>
                                 <h4>Responsibilities</h4>
                                 <ul>
-                                    <li>Project planning and management</li>
-                                    <li>Website structure and development coordination</li>
-                                    <li>Assigning tasks and managing teamwork</li>
-                                    <li>Final project review and quality control</li>
+                                    <li>Website structure and development</li>
+                                    <li>JavaScript functionality implementation</li>
+                                    <li>Project planning and team coordination</li>
+                                    <li>GitHub repository and deployment management</li>
                                 </ul>
                                 <div class="team-social-slots" aria-label="Social profile link placeholders">
-                                    <a class="team-social-slot facebook-social-link" href="https://www.facebook.com/taisir.kabir"
-                                        target="_blank" rel="noopener noreferrer" aria-label="Facebook profile">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.6 1.6-1.6h1.7V3.5c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.3V13h2.8v8h3.4Z"/></svg>
+                                    <a class="team-social-slot facebook-social-link"
+                                        href="https://www.facebook.com/taisir.kabir" target="_blank"
+                                        rel="noopener noreferrer" aria-label="Facebook profile">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                                d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.6 1.6-1.6h1.7V3.5c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.3V13h2.8v8h3.4Z" />
+                                        </svg>
                                     </a>
                                     <span class="team-social-slot" role="img" aria-label="LinkedIn link placeholder">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.6H2.1V22h3.1V8.6ZM3.7 2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM22 14.3c0-4-2.1-5.9-4.9-5.9a4.2 4.2 0 0 0-3.7 2V8.6h-3V22h3.1v-6.6c0-1.7.3-3.4 2.5-3.4s2.2 2 2.2 3.5V22h3.1l.7-7.7Z"/></svg>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                                d="M5.2 8.6H2.1V22h3.1V8.6ZM3.7 2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM22 14.3c0-4-2.1-5.9-4.9-5.9a4.2 4.2 0 0 0-3.7 2V8.6h-3V22h3.1v-6.6c0-1.7.3-3.4 2.5-3.4s2.2 2 2.2 3.5V22h3.1l.7-7.7Z" />
+                                        </svg>
                                     </span>
                                     <span class="team-social-slot" role="img" aria-label="GitHub link placeholder">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1.7 2.4 3.8 1.8.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.6 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.5.1-3.1 0 0 .9-.3 3.1 1.1a10.7 10.7 0 0 1 5.6 0c2.1-1.4 3.1-1.1 3.1-1.1.6 1.6.2 2.8.1 3.1.7.8 1.1 1.8 1.1 3 0 4.3-2.6 5.3-5.3 5.6.4.3.8 1 .8 2v3c0 .4.2.7.8.6A11.2 11.2 0 0 0 12 .9Z"/></svg>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                                d="M12 .9a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1.7 2.4 3.8 1.8.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.6 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.5.1-3.1 0 0 .9-.3 3.1 1.1a10.7 10.7 0 0 1 5.6 0c2.1-1.4 3.1-1.1 3.1-1.1.6 1.6.2 2.8.1 3.1.7.8 1.1 1.8 1.1 3 0 4.3-2.6 5.3-5.3 5.6.4.3.8 1 .8 2v3c0 .4.2.7.8.6A11.2 11.2 0 0 0 12 .9Z" />
+                                        </svg>
                                     </span>
                                     <span class="team-social-slot" role="img" aria-label="Website link placeholder">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.8 12h18.4M12 2.5c2.4 2.6 3.6 5.8 3.6 9.5s-1.2 6.9-3.6 9.5C9.6 18.9 8.4 15.7 8.4 12S9.6 5.1 12 2.5Z"/></svg>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="9.5" />
+                                            <path
+                                                d="M2.8 12h18.4M12 2.5c2.4 2.6 3.6 5.8 3.6 9.5s-1.2 6.9-3.6 9.5C9.6 18.9 8.4 15.7 8.4 12S9.6 5.1 12 2.5Z" />
+                                        </svg>
                                     </span>
                                 </div>
                             </div>
                         </article>
                         <article class="premium-team-card">
                             <div class="premium-team-visual">
-                                <img class="premium-team-photo" src="images/jobayer.jpeg"
-                                    alt="Jobayer" loading="lazy">
-                                <p class="team-role">UI/UX Designer &amp; Frontend Developer</p>
+                                <img class="premium-team-photo" src="images/jobayer.jpeg" alt="Jobayer" loading="lazy">
+                                <p class="team-role">UI/UX Designer & Web Designer</p>
                                 <div class="premium-team-identity">
-                                    <h3>Jobayer</h3>
+                                    <h3>MD Jobayer</h3>
                                     <p class="student_id">ID: 252002622e</p>
                                 </div>
                             </div>
                             <div class="premium-team-panel">
-                                <p class="team-description">Shaped the website's visual experience and developed its responsive frontend.</p>
+                                <p class="team-description">
+                                    Designed the website interface to ensure a modern and user-friendly experience.
+                                </p>
                                 <h4>Responsibilities</h4>
                                 <ul>
-                                    <li>Website UI/UX design</li>
-                                    <li>HTML, CSS, and JavaScript development</li>
-                                    <li>Responsive layouts for desktop, tablet, and mobile</li>
-                                    <li>Navigation, animations, and interactive components</li>
+                                    <li>Website layout and visual design</li>
+                                    <li>Responsive CSS styling</li>
+                                    <li>Navigation and user interface design</li>
+                                    <li>Animations and visual improvements</li>
                                 </ul>
                                 <div class="team-social-slots" aria-label="Social profile link placeholders">
-                                    <a class="team-social-slot facebook-social-link" href="https://www.facebook.com/shahriar.jobayer"
-                                        target="_blank" rel="noopener noreferrer" aria-label="Facebook profile">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.6 1.6-1.6h1.7V3.5c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.3V13h2.8v8h3.4Z"/></svg>
+                                    <a class="team-social-slot facebook-social-link"
+                                        href="https://www.facebook.com/shahriar.jobayer" target="_blank"
+                                        rel="noopener noreferrer" aria-label="Facebook profile">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                                d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.6 1.6-1.6h1.7V3.5c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.3V13h2.8v8h3.4Z" />
+                                        </svg>
                                     </a>
                                     <span class="team-social-slot" role="img" aria-label="LinkedIn link placeholder">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.6H2.1V22h3.1V8.6ZM3.7 2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM22 14.3c0-4-2.1-5.9-4.9-5.9a4.2 4.2 0 0 0-3.7 2V8.6h-3V22h3.1v-6.6c0-1.7.3-3.4 2.5-3.4s2.2 2 2.2 3.5V22h3.1l.7-7.7Z"/></svg>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                                d="M5.2 8.6H2.1V22h3.1V8.6ZM3.7 2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM22 14.3c0-4-2.1-5.9-4.9-5.9a4.2 4.2 0 0 0-3.7 2V8.6h-3V22h3.1v-6.6c0-1.7.3-3.4 2.5-3.4s2.2 2 2.2 3.5V22h3.1l.7-7.7Z" />
+                                        </svg>
                                     </span>
                                     <span class="team-social-slot" role="img" aria-label="GitHub link placeholder">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1.7 2.4 3.8 1.8.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.6 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.5.1-3.1 0 0 .9-.3 3.1 1.1a10.7 10.7 0 0 1 5.6 0c2.1-1.4 3.1-1.1 3.1-1.1.6 1.6.2 2.8.1 3.1.7.8 1.1 1.8 1.1 3 0 4.3-2.6 5.3-5.3 5.6.4.3.8 1 .8 2v3c0 .4.2.7.8.6A11.2 11.2 0 0 0 12 .9Z"/></svg>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                                d="M12 .9a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1.7 2.4 3.8 1.8.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.6 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.5.1-3.1 0 0 .9-.3 3.1 1.1a10.7 10.7 0 0 1 5.6 0c2.1-1.4 3.1-1.1 3.1-1.1.6 1.6.2 2.8.1 3.1.7.8 1.1 1.8 1.1 3 0 4.3-2.6 5.3-5.3 5.6.4.3.8 1 .8 2v3c0 .4.2.7.8.6A11.2 11.2 0 0 0 12 .9Z" />
+                                        </svg>
                                     </span>
                                     <span class="team-social-slot" role="img" aria-label="Website link placeholder">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.8 12h18.4M12 2.5c2.4 2.6 3.6 5.8 3.6 9.5s-1.2 6.9-3.6 9.5C9.6 18.9 8.4 15.7 8.4 12S9.6 5.1 12 2.5Z"/></svg>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="9.5" />
+                                            <path
+                                                d="M2.8 12h18.4M12 2.5c2.4 2.6 3.6 5.8 3.6 9.5s-1.2 6.9-3.6 9.5C9.6 18.9 8.4 15.7 8.4 12S9.6 5.1 12 2.5Z" />
+                                        </svg>
                                     </span>
                                 </div>
                             </div>
                         </article>
                         <article class="premium-team-card">
                             <div class="premium-team-visual">
-                                <img class="premium-team-photo" src="images/abid_ful.jpeg"
-                                    alt="S M Abid Newaz" loading="lazy">
+                                <img class="premium-team-photo" src="images/abid_ful.jpeg" alt="S M Abid Newaz"
+                                    loading="lazy">
                                 <p class="team-role">Database &amp; Website Tester</p>
                                 <div class="premium-team-identity">
                                     <h3>S M Abid Newaz</h3>
@@ -647,7 +743,8 @@
                                 </div>
                             </div>
                             <div class="premium-team-panel">
-                                <p class="team-description">Built and checked database structures and website functionality to ensure smooth operation across devices.</p>
+                                <p class="team-description">Built and checked database structures and website
+                                    functionality to ensure smooth operation across devices.</p>
                                 <h4>Responsibilities</h4>
                                 <ul>
                                     <li>Developing website Databases</li>
@@ -655,18 +752,84 @@
                                     <li>Checking responsiveness and overall website quality</li>
                                 </ul>
                                 <div class="team-social-slots" aria-label="Social profile link placeholders">
-                                    <a class="team-social-slot facebook-social-link" href="https://www.facebook.com/abid.newaz.190459"
-                                        target="_blank" rel="noopener noreferrer" aria-label="Facebook profile">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.6 1.6-1.6h1.7V3.5c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.3V13h2.8v8h3.4Z"/></svg>
+                                    <a class="team-social-slot facebook-social-link"
+                                        href="https://www.facebook.com/abid.newaz.190459" target="_blank"
+                                        rel="noopener noreferrer" aria-label="Facebook profile">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                                d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.6 1.6-1.6h1.7V3.5c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.3V13h2.8v8h3.4Z" />
+                                        </svg>
                                     </a>
                                     <span class="team-social-slot" role="img" aria-label="LinkedIn link placeholder">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.6H2.1V22h3.1V8.6ZM3.7 2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM22 14.3c0-4-2.1-5.9-4.9-5.9a4.2 4.2 0 0 0-3.7 2V8.6h-3V22h3.1v-6.6c0-1.7.3-3.4 2.5-3.4s2.2 2 2.2 3.5V22h3.1l.7-7.7Z"/></svg>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                                d="M5.2 8.6H2.1V22h3.1V8.6ZM3.7 2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM22 14.3c0-4-2.1-5.9-4.9-5.9a4.2 4.2 0 0 0-3.7 2V8.6h-3V22h3.1v-6.6c0-1.7.3-3.4 2.5-3.4s2.2 2 2.2 3.5V22h3.1l.7-7.7Z" />
+                                        </svg>
                                     </span>
                                     <span class="team-social-slot" role="img" aria-label="GitHub link placeholder">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1.7 2.4 3.8 1.8.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.6 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.5.1-3.1 0 0 .9-.3 3.1 1.1a10.7 10.7 0 0 1 5.6 0c2.1-1.4 3.1-1.1 3.1-1.1.6 1.6.2 2.8.1 3.1.7.8 1.1 1.8 1.1 3 0 4.3-2.6 5.3-5.3 5.6.4.3.8 1 .8 2v3c0 .4.2.7.8.6A11.2 11.2 0 0 0 12 .9Z"/></svg>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                                d="M12 .9a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1.7 2.4 3.8 1.8.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.6 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.5.1-3.1 0 0 .9-.3 3.1 1.1a10.7 10.7 0 0 1 5.6 0c2.1-1.4 3.1-1.1 3.1-1.1.6 1.6.2 2.8.1 3.1.7.8 1.1 1.8 1.1 3 0 4.3-2.6 5.3-5.3 5.6.4.3.8 1 .8 2v3c0 .4.2.7.8.6A11.2 11.2 0 0 0 12 .9Z" />
+                                        </svg>
                                     </span>
                                     <span class="team-social-slot" role="img" aria-label="Website link placeholder">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.8 12h18.4M12 2.5c2.4 2.6 3.6 5.8 3.6 9.5s-1.2 6.9-3.6 9.5C9.6 18.9 8.4 15.7 8.4 12S9.6 5.1 12 2.5Z"/></svg>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="9.5" />
+                                            <path
+                                                d="M2.8 12h18.4M12 2.5c2.4 2.6 3.6 5.8 3.6 9.5s-1.2 6.9-3.6 9.5C9.6 18.9 8.4 15.7 8.4 12S9.6 5.1 12 2.5Z" />
+                                        </svg>
+                                    </span>
+                                </div>
+                            </div>
+                        </article>
+                        <article class="premium-team-card">
+                            <div class="premium-team-visual">
+                                <img class="premium-team-photo" src="images/sakawat.jpeg" alt="Shakhawat Hossain"
+                                    loading="lazy">
+                                <p class="team-role">Content &amp; Quality Assurance Specialist</p>
+                                <div class="premium-team-identity">
+                                    <h3>Shakhawat Hossain</h3>
+                                    <p class="student_id">ID: 252002722e</p>
+                                </div>
+                            </div>
+                            <div class="premium-team-panel">
+                                <p class="team-description">
+                                    Managed website content and ensured overall website quality and reliability.
+                                </p>
+                                <h4>Responsibilities</h4>
+                                <ul>
+                                    <li>Website content and course information</li>
+                                    <li>Content accuracy and organization</li>
+                                    <li>Website functionality testing</li>
+                                    <li>Bug identification and reporting</li>
+                                </ul>
+                                <div class="team-social-slots" aria-label="Social profile link placeholders">
+                                    <a class="team-social-slot facebook-social-link"
+                                        href="https://www.facebook.com/shakhawat.hossain.showrov" target="_blank"
+                                        rel="noopener noreferrer" aria-label="Facebook profile">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                                d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.6 1.6-1.6h1.7V3.5c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.3V13h2.8v8h3.4Z" />
+                                        </svg>
+                                    </a>
+                                    <span class="team-social-slot" role="img" aria-label="LinkedIn link placeholder">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                                d="M5.2 8.6H2.1V22h3.1V8.6ZM3.7 2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM22 14.3c0-4-2.1-5.9-4.9-5.9a4.2 4.2 0 0 0-3.7 2V8.6h-3V22h3.1v-6.6c0-1.7.3-3.4 2.5-3.4s2.2 2 2.2 3.5V22h3.1l.7-7.7Z" />
+                                        </svg>
+                                    </span>
+                                    <span class="team-social-slot" role="img" aria-label="GitHub link placeholder">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                                d="M12 .9a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1.7 2.4 3.8 1.8.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.6 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.5.1-3.1 0 0 .9-.3 3.1 1.1a10.7 10.7 0 0 1 5.6 0c2.1-1.4 3.1-1.1 3.1-1.1.6 1.6.2 2.8.1 3.1.7.8 1.1 1.8 1.1 3 0 4.3-2.6 5.3-5.3 5.6.4.3.8 1 .8 2v3c0 .4.2.7.8.6A11.2 11.2 0 0 0 12 .9Z" />
+                                        </svg>
+                                    </span>
+                                    <span class="team-social-slot" role="img" aria-label="Website link placeholder">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="9.5" />
+                                            <path
+                                                d="M2.8 12h18.4M12 2.5c2.4 2.6 3.6 5.8 3.6 9.5s-1.2 6.9-3.6 9.5C9.6 18.9 8.4 15.7 8.4 12S9.6 5.1 12 2.5Z" />
+                                        </svg>
                                     </span>
                                 </div>
                             </div>
@@ -720,11 +883,14 @@
                     <h2>Student registration</h2>
                     <form class="form card" id="admit" data-validate novalidate>
                         <div class="field"><label for="admit-name">Full name *</label><input id="admit-name" name="name"
-                                type="text" required><span class="err"></span></div>
+                                type="text" minlength="3" maxlength="80" autocomplete="name"
+                                required><span class="err" id="admit-name-error" aria-live="polite"></span></div>
                         <div class="field"><label for="admit-email">Email *</label><input id="admit-email" name="email"
-                                type="email" required><span class="err"></span></div>
+                                type="email" maxlength="254" autocomplete="email"
+                                required><span class="err" id="admit-email-error" aria-live="polite"></span></div>
                         <div class="field"><label for="admit-phone">Phone *</label><input id="admit-phone" name="phone"
-                                type="tel" required><span class="err"></span></div>
+                                type="tel" maxlength="11" inputmode="numeric" autocomplete="tel"
+                                required><span class="err" id="admit-phone-error" aria-live="polite"></span></div>
                         <div class="field"><label for="admit-course">Course *</label><select id="admit-course"
                                 name="course" required>
                                 <option value="">Choose...</option>
@@ -735,15 +901,16 @@
                                 <option>Database Management</option>
                                 <option>Networking Fundamentals</option>
                                 <option>Career Readiness</option>
-                            </select><span class="err"></span></div>
+                            </select><span class="err" id="admit-course-error" aria-live="polite"></span></div>
                         <div class="field"><label for="admit-mode">Mode *</label><select id="admit-mode" name="mode"
                                 required>
                                 <option value="">Choose...</option>
                                 <option>Online</option>
                                 <option>Offline</option>
-                            </select><span class="err"></span></div>
+                            </select><span class="err" id="admit-mode-error" aria-live="polite"></span></div>
                         <div class="field"><label for="admit-message">Notes</label><textarea id="admit-message"
-                                name="message" rows="4"></textarea><span class="err"></span></div><button
+                                name="message" rows="4" maxlength="1000"></textarea><span class="err"
+                                id="admit-message-error" aria-live="polite"></span></div><button
                             class="btn btn-primary" type="submit">Submit application</button>
                         <p class="msg" role="status"></p>
                     </form>
@@ -820,19 +987,23 @@
                     <div>
                         <form class="form card" id="contact" data-validate novalidate>
                             <div class="field"><label for="contact-name">Name *</label><input id="contact-name"
-                                    name="name" type="text" required><span class="err"></span></div>
+                                    name="name" type="text" minlength="3" maxlength="80" autocomplete="name"
+                                    required><span class="err" id="contact-name-error" aria-live="polite"></span></div>
                             <div class="field"><label for="contact-email">Email *</label><input id="contact-email"
-                                    name="email" type="email" required><span class="err"></span></div>
+                                    name="email" type="email" maxlength="254" autocomplete="email"
+                                    required><span class="err" id="contact-email-error" aria-live="polite"></span></div>
                             <div class="field"><label for="contact-phone">Phone</label><input id="contact-phone"
-                                    name="phone" type="tel"><span class="err"></span></div>
+                                    name="phone" type="tel" maxlength="11" inputmode="numeric" autocomplete="tel"><span
+                                    class="err" id="contact-phone-error" aria-live="polite"></span></div>
                             <div class="field"><label for="contact-subject">Subject *</label><input id="contact-subject"
-                                    name="subject" type="text" required><span class="err"></span></div>
+                                    name="subject" type="text" minlength="3" maxlength="120"
+                                    required><span class="err" id="contact-subject-error" aria-live="polite"></span></div>
                             <div class="field"><label for="contact-message">Message *</label><textarea
-                                    id="contact-message" name="message" rows="4" required></textarea><span
-                                    class="err"></span></div><button class="btn btn-primary" type="submit">Send
+                                    id="contact-message" name="message" rows="4" minlength="10" maxlength="1000"
+                                    required></textarea><span class="err" id="contact-message-error"
+                                    aria-live="polite"></span></div><button class="btn btn-primary" type="submit">Send
                                 message</button>
                             <p class="msg" role="status"></p>
-                            <p class="note">Demo only: this form does not send or save data.</p>
                         </form>
                     </div>
                     <div>
@@ -852,9 +1023,8 @@
     </main>
     <footer class="site-footer">
         <div class="container fgrid">
-            <div><a class="logo light" href="#index"><img class="logo-img"
-                        src="favicon.svg"
-                        alt="" width="34" height="34">JHORKA IT</a>
+            <div><a class="logo light" href="#index"><img class="logo-img" src="favicon.svg" alt="" width="34"
+                        height="34">JHORKA IT</a>
                 <p>IT-based education consultancy offering training, career guidance and student support.</p>
                 <div class="social"><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="LinkedIn">in</a><a
                         href="#" aria-label="YouTube">▶</a><a href="#" aria-label="X">X</a></div>
@@ -887,7 +1057,9 @@
                     <li>Email: [info@example.com]</li>
                 </ul>
                 <form class="newsletter" data-newsletter novalidate><label for="nl-email" class="sr">Email
-                        address</label><input id="nl-email" type="email" placeholder="Your email" required><button
+                        address</label><div class="field newsletter-field"><input id="nl-email" type="email"
+                        maxlength="254" autocomplete="email" placeholder="Your email" required><span class="err"
+                        id="nl-email-error" aria-live="polite"></span></div><button
                         class="btn btn-accent" type="submit">Subscribe</button>
                     <p class="msg" role="status"></p>
                 </form>
@@ -898,8 +1070,8 @@
                 rel="noopener noreferrer">Code icons created by IconKanan - Flaticon</a>
         </div>
     </footer><button id="toTop" aria-label="Back to top">&#8593;</button>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="jhorka.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+    <script defer src="jhorka.js"></script>
 </body>
 
 </html>

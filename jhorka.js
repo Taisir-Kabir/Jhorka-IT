@@ -84,145 +84,262 @@ const IMG = { "about": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy
         }));
         // counters
 
-        // Demo form validation (no data is sent or saved)
-        const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), phoneOk = v => /^[+]?[0-9\s-]{7,15}$/.test(v);
-        function checkField(el) {
-            const box = el.closest('.field'), err = box.querySelector('.err'), v = el.value.trim(); let m = '';
-            if (el.required && !v) m = 'This field is required.'; else if (v && el.type == 'email' && !emailOk(v)) m = 'Enter a valid email address.'; else if (v && el.type == 'tel' && !phoneOk(v)) m = 'Enter a valid phone number.';
-            err.textContent = m; box.classList.toggle('bad', !!m); return !m
+        const emailOk = value => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+        const phoneOk = value => /^01\d{9}$/.test(value);
+
+        function validateField(form, el) {
+            const field = el.closest('.field');
+            const error = field?.querySelector('.err');
+            const value = el.value.trim();
+            const minLength = Number(el.getAttribute('minlength')) || 0;
+            const maxLength = Number(el.getAttribute('maxlength')) || 0;
+            let message = '';
+
+            if (el.required && !value) {
+                message = 'This field is required.';
+            } else if (value && minLength && value.length < minLength) {
+                message = `Enter at least ${minLength} characters.`;
+            } else if (value && maxLength && value.length > maxLength) {
+                message = `Use no more than ${maxLength} characters.`;
+            } else if (value && el.type === 'email' && !emailOk(value)) {
+                message = 'Enter a valid email address.';
+            } else if (value && el.type === 'tel' && !phoneOk(value)) {
+                message = 'Enter a Bangladesh mobile number in 01XXXXXXXXX format.';
+            } else if (value && el.type === 'password' && value.length < 8) {
+                message = 'Password must be at least 8 characters.';
+            } else if (value && /confirm[-_]?password/i.test(el.name)) {
+                const password = form.elements.password;
+                if (password && value !== password.value) message = 'Passwords do not match.';
+            }
+
+            if (error) error.textContent = message;
+            field?.classList.toggle('bad', !!message);
+            field?.classList.toggle('valid', !message && !!value);
+            el.setAttribute('aria-invalid', String(!!message));
+            if (error) el.setAttribute('aria-describedby', error.id || `${el.id}-error`);
+            return !message;
         }
-document.querySelectorAll('form[data-validate]').forEach(f => {
 
-    // Keep existing validation
-    f.querySelectorAll('input,select,textarea').forEach(el => {
-        el.addEventListener('blur', () => checkField(el));
-    });
+        function setupFormValidation(form) {
+            const fields = [...form.querySelectorAll('input, select, textarea')]
+                .filter(el => !['submit', 'button', 'reset', 'hidden'].includes(el.type));
+            const touched = new WeakSet();
 
-    f.addEventListener('submit', async e => {
-        e.preventDefault();
+            fields.forEach(el => {
+                const error = el.closest('.field')?.querySelector('.err');
+                if (error && !error.id) error.id = `${el.id || form.id}-error`;
+                if (error) el.setAttribute('aria-describedby', error.id);
+                el.setAttribute('aria-invalid', 'false');
 
-        const ok = [...f.querySelectorAll('input,select,textarea')]
-            .map(checkField)
-            .every(Boolean);
+                el.addEventListener('blur', () => {
+                    touched.add(el);
+                    validateField(form, el);
+                });
+                el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+                    if (touched.has(el)) {
+                        validateField(form, el);
+                        if (!form.querySelector('.field.bad') &&
+                            form.querySelector('.msg')?.classList.contains('is-error')) {
+                            setFormMessage(form, '', '');
+                        }
+                    }
+                });
+            });
 
-        const m = f.querySelector('.msg');
-
-        if (!ok) {
-            m.textContent = 'Please fill in the form correctly.';
-            return;
+            return () => {
+                let firstInvalid = null;
+                fields.forEach(el => {
+                    touched.add(el);
+                    if (!validateField(form, el) && !firstInvalid) firstInvalid = el;
+                });
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                    firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return false;
+                }
+                return true;
+            };
         }
 
-        const button = f.querySelector('button[type="submit"]');
-
-        button.disabled = true;
-        m.textContent = 'Submitting...';
-
-        try {
-            const name = f.elements['name'].value.trim();
-            const email = f.elements['email'].value.trim();
-
-            // 1. ADMISSION FORM
-            if (f.id === 'admit') {
-
-                const courseName = f.elements['course'].value;
-
-                const { data: course, error: courseError } =
-                    await supabaseClient
-                        .from('courses')
-                        .select('id')
-                        .eq('title', courseName)
-                        .limit(1)
-                        .single();
-
-                if (courseError) throw courseError;
-
-                const { error } = await supabaseClient
-                    .from('admissions')
-                    .insert({
-                        student_name: name,
-                        email: email,
-                        phone: f.elements['phone'].value.trim(),
-                        course_id: course.id,
-                        mode: f.elements['mode'].value,
-                        notes: f.elements['message'].value.trim()
-                    });
-
-                if (error) throw error;
-            }
-
-            // 2. CONSULTANCY FORM
-            else if (f.id === 'consult') {
-
-                const { error } = await supabaseClient
-                    .from('consultations')
-                    .insert({
-                        name: name,
-                        email: email,
-                        phone: f.elements['phone'].value.trim(),
-                        interest: f.elements['interest'].value,
-                        message: f.elements['message'].value.trim()
-                    });
-
-                if (error) throw error;
-            }
-
-            // 3. CONTACT FORM
-            else if (f.id === 'contact') {
-
-                const { error } = await supabaseClient
-    .from('contacts')
-    .insert({
-        name: name,
-        email: email,
-        phone: f.elements['phone'].value.trim(),
-        subject: f.elements['subject'].value.trim(),
-        message: f.elements['message'].value.trim()
-    });
-
-                if (error) throw error;
-            }
-
-            else {
-                throw new Error('Unknown form');
-            }
-
-            m.textContent = 'Submitted successfully!';
-            f.reset();
-
-        } catch (error) {
-            console.error('Form submission error:', error);
-            m.textContent = 'Submission failed. Please try again.';
-
-        } finally {
-            button.disabled = false;
+        function setFormMessage(form, message, state) {
+            const status = form.querySelector('.msg');
+            if (!status) return;
+            status.textContent = message;
+            status.classList.remove('is-error', 'is-success', 'is-loading');
+            if (state) status.classList.add(`is-${state}`);
         }
-    });
-});
-        document.querySelectorAll('form[data-newsletter]').forEach(f => f.addEventListener('submit', e => {
-            e.preventDefault(); const i = f.querySelector('input'), m = f.querySelector('.msg');
-            m.textContent = emailOk(i.value.trim()) ? 'Subscribed (demo only, no email saved).' : 'Please enter a valid email.'; if (emailOk(i.value.trim())) f.reset()
-        }));
 
-        function route() {
+        function clearValidationState(form) {
+            form.querySelectorAll('.field').forEach(field => field.classList.remove('bad', 'valid'));
+            form.querySelectorAll('input, select, textarea').forEach(el => el.setAttribute('aria-invalid', 'false'));
+            form.querySelectorAll('.err').forEach(error => { error.textContent = ''; });
+        }
+
+        document.querySelectorAll('form[data-validate]').forEach(form => {
+            const validate = setupFormValidation(form);
+            const button = form.querySelector('button[type="submit"]');
+            let submitting = false;
+
+            form.addEventListener('submit', async event => {
+                event.preventDefault();
+                if (submitting) return;
+
+                if (!validate()) {
+                    setFormMessage(form, 'Please correct the highlighted fields.', 'error');
+                    return;
+                }
+
+                submitting = true;
+                const originalButtonText = button.textContent;
+                button.disabled = true;
+                button.textContent = 'Submitting...';
+                form.classList.add('is-submitting');
+                form.setAttribute('aria-busy', 'true');
+                setFormMessage(form, 'Submitting your request...', 'loading');
+
+                try {
+                    const name = form.elements.name.value.trim();
+                    const email = form.elements.email.value.trim();
+
+                    if (form.id === 'admit') {
+                        const courseName = form.elements.course.value;
+                        const { data: course, error: courseError } = await supabaseClient
+                            .from('courses')
+                            .select('id')
+                            .eq('title', courseName)
+                            .limit(1)
+                            .single();
+
+                        if (courseError) throw courseError;
+
+                        const { error } = await supabaseClient
+                            .from('admissions')
+                            .insert({
+                                student_name: name,
+                                email,
+                                phone: form.elements.phone.value.trim(),
+                                course_id: course.id,
+                                mode: form.elements.mode.value,
+                                notes: form.elements.message.value.trim()
+                            });
+
+                        if (error) throw error;
+                    } else if (form.id === 'consult') {
+                        const { error } = await supabaseClient
+                            .from('consultations')
+                            .insert({
+                                name,
+                                email,
+                                phone: form.elements.phone.value.trim(),
+                                interest: form.elements.interest.value,
+                                message: form.elements.message.value.trim()
+                            });
+
+                        if (error) throw error;
+                    } else if (form.id === 'contact') {
+                        const { error } = await supabaseClient
+                            .from('contacts')
+                            .insert({
+                                name,
+                                email,
+                                phone: form.elements.phone.value.trim(),
+                                subject: form.elements.subject.value.trim(),
+                                message: form.elements.message.value.trim()
+                            });
+
+                        if (error) throw error;
+                    } else {
+                        throw new Error(`Unknown form: ${form.id}`);
+                    }
+
+                    form.reset();
+                    clearValidationState(form);
+                    setFormMessage(form, 'Your request was submitted successfully.', 'success');
+                } catch (error) {
+                    console.error(`Form submission failed (${form.id}):`, error);
+                    setFormMessage(form, 'Submission failed. Please try again.', 'error');
+                } finally {
+                    submitting = false;
+                    button.disabled = false;
+                    button.textContent = originalButtonText;
+                    form.classList.remove('is-submitting');
+                    form.removeAttribute('aria-busy');
+                }
+            });
+        });
+
+        document.querySelectorAll('form[data-newsletter]').forEach(form => {
+            const validate = setupFormValidation(form);
+            const button = form.querySelector('button[type="submit"]');
+            let submitting = false;
+
+            form.addEventListener('submit', event => {
+                event.preventDefault();
+                if (submitting) return;
+                if (!validate()) {
+                    setFormMessage(form, 'Please enter a valid email address.', 'error');
+                    return;
+                }
+
+                submitting = true;
+                button.disabled = true;
+                setFormMessage(form, 'Subscribed (demo only; no email is saved).', 'success');
+                form.reset();
+                clearValidationState(form);
+                submitting = false;
+                button.disabled = false;
+            });
+        });
+
+        function route(animate = false) {
             const p = (location.hash.slice(1) || 'index').split('?')[0]; const el = document.getElementById('pg-' + p) || document.getElementById('pg-index');
-            document.querySelectorAll('.pg').forEach(x => x.hidden = x !== el); document.title = el.dataset.title;
+            document.querySelectorAll('.pg').forEach(x => { x.hidden = x !== el });
+            if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                el.animate([
+                    { opacity: 0, filter: 'blur(5px)', transform: 'translate3d(24px, 0, 0) scale(.99)' },
+                    { opacity: 1, filter: 'blur(0)', transform: 'translate3d(0, 0, 0) scale(1)' }
+                ], {
+                    duration: 380,
+                    easing: 'cubic-bezier(.2, .7, .2, 1)'
+                });
+            }
+            document.title = el.dataset.title;
             document.querySelectorAll('.nav-links a:not(.btn)').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + (el.id.slice(3))));
             closeNav(); scrollTo(0, 0)
         }
-        addEventListener('hashchange', route); route();/* ===== Modern animations ===== */
+        addEventListener('hashchange', () => route(true)); route();/* ===== Modern animations ===== */
         (function () {
             const rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
             const bar = document.createElement('div'); bar.id = 'progress'; document.body.appendChild(bar);
             const hd = document.querySelector('.site-header');
-            function onScroll() { const h = document.documentElement; bar.style.width = (scrollY / ((h.scrollHeight - innerHeight) || 1) * 100) + '%'; hd.classList.toggle('scrolled', scrollY > 20) }
+            let maxScroll = 1;
+            let scrollFrame = 0;
+            const measureScrollRange = () => {
+                maxScroll = Math.max(document.documentElement.scrollHeight - innerHeight, 1);
+            };
+            const pageResizeObserver = new ResizeObserver(measureScrollRange);
+            pageResizeObserver.observe(document.querySelector('main'));
+            pageResizeObserver.observe(document.querySelector('.site-footer'));
+            addEventListener('resize', measureScrollRange, { passive: true });
+            measureScrollRange();
+
+            function onScroll() {
+                if (scrollFrame) return;
+                scrollFrame = requestAnimationFrame(() => {
+                    scrollFrame = 0;
+                    const currentScroll = scrollY;
+                    bar.style.transform = `scaleX(${Math.min(currentScroll / maxScroll, 1)})`;
+                    hd.classList.toggle('scrolled', currentScroll > 20);
+                });
+            }
             addEventListener('scroll', onScroll, { passive: true }); onScroll();
             document.querySelectorAll('[data-count]').forEach(el => {
                 const n = +el.dataset.count; if (rm) { el.textContent = n; return } el.textContent = 0;
-                const o = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; o.disconnect(); const s = performance.now(); (function f(now) { const p = Math.min((now - s) / 1400, 1); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f) })(s) }); o.observe(el)
+                const o = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; o.disconnect(); const s = performance.now(); (function f(now) { const p = Math.min((now - s) / 900, 1); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f) })(s) }); o.observe(el)
             });
             if (rm) return;
-            const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); setTimeout(() => e.target.classList.add('done'), 1300); io.unobserve(e.target) } }), { threshold: .12 });
+            const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); setTimeout(() => e.target.classList.add('done'), 400); io.unobserve(e.target) } }), { threshold: .12 });
             const SEL = '.section h2,.section .lead,.grid>*,.two>*,.acc-item,.steps li,.cta .container>*,.toolbar,.map';
-            function apply() { document.querySelectorAll(SEL).forEach(el => { if (el.dataset.rv) return; el.dataset.rv = 1; const i = [...el.parentElement.children].indexOf(el); el.style.setProperty('--d', Math.min(i, 6) * .08 + 's'); el.classList.add('reveal'); io.observe(el) }) }
+            function apply() { document.querySelectorAll(SEL).forEach(el => { if (el.dataset.rv) return; el.dataset.rv = 1; const i = [...el.parentElement.children].indexOf(el); el.style.setProperty('--d', Math.min(i, 6) * .025 + 's'); el.classList.add('reveal'); io.observe(el) }) }
             apply(); let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(apply, 30) }).observe(document.body, { childList: true, subtree: true });
         })();
