@@ -88,7 +88,7 @@ Before deploying the function:
    ```powershell
    supabase login
    supabase link --project-ref xgtmvlmuyeswrcrxhcad
-   supabase secrets set STUDENT_SETUP_REDIRECT_URL="https://taisir-kabir.github.io/Jhorka-IT/student-login.html?flow=set-password" ALLOWED_ORIGINS="https://taisir-kabir.github.io" ALLOW_LOCAL_REDIRECTS=false
+   supabase secrets set STUDENT_SETUP_REDIRECT_URL="https://taisir-kabir.github.io/Jhorka-IT/student-login.html?flow=set-password" ALLOW_LOCAL_REDIRECTS=false
    supabase functions deploy admission-accounts --project-ref xgtmvlmuyeswrcrxhcad
    ```
 
@@ -96,8 +96,8 @@ Before deploying the function:
    `SUPABASE_SECRET_KEYS` to hosted Edge Functions. The function reads the
    default publishable/secret keys, with legacy environment-name fallback.
    Never put a secret/service-role key in GitHub, website files, or frontend
-   secrets. Add
-   `http://localhost:5500` to `ALLOWED_ORIGINS` only while local testing.
+   secrets. CORS accepts browser origins, but authorization still requires a
+   valid Supabase access token and trusted admin/student role.
 6. Deploy the website to GitHub Pages after the SQL and function are ready.
 
 The account function matches an existing student row using both normalized
@@ -113,7 +113,7 @@ For local Edge Function development, start the local Supabase stack and serve
 the function with an untracked `supabase/functions/.env` containing local
 `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
 `STUDENT_SETUP_REDIRECT_URL=http://localhost:5500/student-login.html?flow=set-password`,
-`ALLOWED_ORIGINS=http://localhost:5500`, and `ALLOW_LOCAL_REDIRECTS=true`.
+`ALLOW_LOCAL_REDIRECTS=true`.
 Then run `supabase start` and
 `supabase functions serve admission-accounts --env-file supabase/functions/.env`.
 Use only keys printed for the local stack; never copy production secret keys

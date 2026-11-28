@@ -21,18 +21,10 @@ const inviteRedirectUrl =
   Deno.env.get("STUDENT_SETUP_REDIRECT_URL") ??
   "https://taisir-kabir.github.io/Jhorka-IT/student-login.html?flow=set-password";
 const allowLocalRedirects = Deno.env.get("ALLOW_LOCAL_REDIRECTS") === "true";
-const allowedOrigins = new Set(
-  (Deno.env.get("ALLOWED_ORIGINS") ??
-    "https://taisir-kabir.github.io")
-    .split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean),
-);
 
 const corsHeaders = (origin: string | null) => ({
-  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin)
-    ? origin
-    : "https://taisir-kabir.github.io",
+  // CORS is not an authorization boundary; the bearer token and role are checked below.
+  "Access-Control-Allow-Origin": origin ?? "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Max-Age": "86400",
@@ -204,9 +196,6 @@ async function activateStudentAccount(
 
 Deno.serve(async (request) => {
   const origin = request.headers.get("origin");
-  if (origin && !allowedOrigins.has(origin)) {
-    return new Response("Origin not allowed", { status: 403 });
-  }
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders(origin) });
   }

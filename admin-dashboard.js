@@ -328,6 +328,9 @@
                 console.error('Unable to parse the account function error response:', parseError);
             }
         }
+        if (error?.name === 'FunctionsFetchError') {
+            return 'Could not reach the admission Edge Function. Deploy admission-accounts and check your network or browser console.';
+        }
         return error?.message || 'Account setup failed. Please retry.';
     }
 
