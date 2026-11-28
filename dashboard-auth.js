@@ -159,19 +159,34 @@
             console.error('Session check failed:', error);
             return;
         }
-        if (data.session) {
-            const { data: userData, error: userError } = await client.auth.getUser();
-            if (userError) {
-                showMessage(message, 'Unable to verify your account. Please try again.', 'error');
-                console.error('User verification failed:', userError);
-                return;
-            }
-            const actualRole = userData.user?.app_metadata?.role;
-            if (routes[actualRole]) {
-                window.location.replace(routes[actualRole].dashboard);
-                return;
-            }
+        
+if (data.session) {
+    const { data: userData, error: userError } = await client.auth.getUser();
+
+    if (userError) {
+        showMessage(message, 'Unable to verify your account. Please try again.', 'error');
+        console.error('User verification failed:', userError);
+        return;
+    }
+
+    const actualRole = userData.user?.app_metadata?.role;
+
+    if (actualRole === role) {
+        window.location.replace(routes[role].dashboard);
+        return;
+    }
+
+    if (actualRole !== role) {
+        const { error: signOutError } = await client.auth.signOut();
+
+        if (signOutError) {
+            console.error('Session sign out failed:', signOutError);
+            showMessage(message, 'Unable to switch accounts. Please try again.', 'error');
+            return;
         }
+    }
+}
+
 
         form.addEventListener('submit', async event => {
             event.preventDefault();
