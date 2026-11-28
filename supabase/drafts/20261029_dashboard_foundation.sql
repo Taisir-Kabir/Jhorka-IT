@@ -1,3 +1,5 @@
+-- SUPERSEDED REVIEW DRAFT. Do not execute this file.
+-- Use 20261128_dashboard_system.sql only after reviewing the current schema.
 -- REVIEW DRAFT ONLY. Do not execute until the schema, role-claim provisioning,
 -- and policy behavior have been reviewed and approved.
 --

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Admin Dashboard | JHORKA IT</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="dashboard.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+    <script defer src="dashboard-auth.js"></script>
+    <script defer src="admin-dashboard.js"></script>
+</head>
+<body data-dashboard-role="admin">
+    <main class="dash-login-page" id="dashboard-bootstrap-error" hidden>
+        <section class="login-card" aria-labelledby="bootstrap-error-title">
+            <span class="eyebrow">Connection problem</span>
+            <h1 id="bootstrap-error-title">Dashboard could not start</h1>
+            <p class="subtle">The Supabase JavaScript client did not load. Check your internet or CDN access, then reopen this page over HTTPS or localhost.</p>
+            <div class="login-links"><a href="index.html">Return to website</a><button class="btn btn-primary" type="button" onclick="window.location.reload()">Try again</button></div>
+        </section>
+    </main>
+    <div class="dash-layout" id="dashboard-shell" hidden>
+        <button class="backdrop" id="sidebar-backdrop" aria-label="Close navigation" data-open="false"></button>
+        <aside class="dash-sidebar" id="dashboard-sidebar" data-open="false" aria-label="Admin navigation">
+            <a class="brand sidebar-brand" href="index.html"><img src="favicon.svg" alt="">JHORKA IT</a>
+            <span class="sidebar-label">Administration</span>
+            <nav class="sidebar-nav" aria-label="Dashboard sections">
+                <button type="button" data-view="overview" aria-current="page"><span class="nav-icon">⌂</span>Overview</button>
+                <button type="button" data-view="students"><span class="nav-icon">♙</span>Students</button>
+                <button type="button" data-view="courses"><span class="nav-icon">▤</span>Courses</button>
+                <button type="button" data-view="admissions"><span class="nav-icon">▣</span>Admissions</button>
+                <button type="button" data-view="consultations"><span class="nav-icon">◷</span>Consultancy</button>
+                <button type="button" data-view="contacts"><span class="nav-icon">✉</span>Contact messages</button>
+                <button type="button" data-view="notifications"><span class="nav-icon">♧</span>Notifications</button>
+                <button type="button" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
+            </nav>
+            <div class="sidebar-bottom"><div class="sidebar-user"><strong id="sidebar-name">Administrator</strong><span id="sidebar-email"></span></div></div>
+        </aside>
+        <main class="dash-main">
+            <header class="dash-topbar">
+                <div class="topbar-start"><button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button><p class="topbar-title" id="topbar-title">Admin dashboard</p></div>
+                <div class="topbar-actions"><a class="btn btn-secondary" href="index.html">Website</a><button class="btn btn-secondary" type="button" data-logout>Log out</button></div>
+            </header>
+            <div class="dash-content">
+                <p class="message" id="dashboard-message" role="status" aria-live="polite"></p>
+                <section class="dash-view" data-section="overview">
+                    <div class="page-heading"><div><h1>Overview</h1><p>Current activity across JHORKA IT.</p></div></div>
+                    <div class="card-grid">
+                        <article class="stat-card"><span class="stat-label">Students</span><strong class="stat-value" id="total-students">—</strong></article>
+                        <article class="stat-card"><span class="stat-label">Courses</span><strong class="stat-value" id="total-courses">—</strong></article>
+                        <article class="stat-card"><span class="stat-label">Applications</span><strong class="stat-value" id="total-applications">—</strong></article>
+                        <article class="stat-card"><span class="stat-label">Pending applications</span><strong class="stat-value" id="pending-applications">—</strong></article>
+                    </div>
+                    <section class="panel"><h2>Consultancy requests</h2><strong class="stat-value" id="total-consultations">—</strong></section>
+                </section>
+                <section class="dash-view" data-section="students" hidden>
+                    <div class="page-heading"><div><h1>Student management</h1><p>View students and update permitted profile fields.</p></div></div>
+                    <section class="panel"><div class="panel-head"><h2>Students</h2><input class="search-input" id="student-search" type="search" placeholder="Search students" aria-label="Search students"></div><div class="table-wrap"><table><thead><tr><th>Student</th><th>Email</th><th>Phone</th><th>Record</th></tr></thead><tbody id="admin-students-table"></tbody></table></div></section>
+                    <section class="panel"><h2>Selected student</h2><p id="student-detail-empty" class="subtle">Choose a student to view and edit permitted details.</p><form id="admin-student-form" class="form-grid" hidden><input type="hidden" name="id"><div class="field"><label for="admin-student-name">Full name</label><input id="admin-student-name" name="full_name" maxlength="120"></div><div class="field"><label for="admin-student-phone">Phone</label><input id="admin-student-phone" name="phone" maxlength="30"></div><div class="field full"><button class="btn btn-primary" type="submit">Save student details</button><p class="message" id="admin-student-message" role="status"></p></div></form></section>
+                </section>
+                <section class="dash-view" data-section="courses" hidden>
+                    <div class="page-heading"><div><h1>Course management</h1><p>Manage course titles and public availability. Removal archives courses to preserve application history.</p></div></div>
+                    <section class="panel"><h2 id="course-form-heading">Add a course</h2><form id="course-form" class="form-grid"><input type="hidden" name="id"><div class="field"><label for="course-title">Course title</label><input id="course-title" name="title" maxlength="160" required></div><div class="field"><label for="course-description">Description</label><textarea id="course-description" name="description" maxlength="2000" rows="3"></textarea></div><div class="field"><label for="course-duration">Duration</label><input id="course-duration" name="duration" maxlength="80"></div><div class="field"><label for="course-level">Level</label><input id="course-level" name="level" maxlength="80"></div><div class="field"><label for="course-fee">Fee</label><input id="course-fee" name="fee" type="number" min="0" max="999999999" step="0.01"></div><div class="field full"><button class="btn btn-primary" type="submit">Save course</button> <button class="btn btn-secondary" id="course-cancel" type="button" hidden>Cancel edit</button></div></form><p class="message" id="course-message" role="status"></p><div class="table-wrap"><table><thead><tr><th>Course</th><th>Details</th><th>Availability</th><th>Actions</th></tr></thead><tbody id="admin-courses-table"></tbody></table></div></section>
+                </section>
+                <section class="dash-view" data-section="admissions" hidden>
+                    <div class="page-heading"><div><h1>Admission management</h1><p>Review applications and update their status.</p></div></div>
+                    <section class="panel"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Student</th><th>Course</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-admissions-table"></tbody></table></div></section>
+                </section>
+                <section class="dash-view" data-section="consultations" hidden>
+                    <div class="page-heading"><div><h1>Consultancy management</h1><p>Review requests and set appointment and booking status.</p></div></div>
+                    <section class="panel"><div class="table-wrap"><table><thead><tr><th>Request</th><th>Student</th><th>Interest</th><th>Appointment</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-consultations-table"></tbody></table></div></section>
+                </section>
+                <section class="dash-view" data-section="contacts" hidden>
+                    <div class="page-heading"><div><h1>Contact messages</h1><p>Review website enquiries and mark messages as read.</p></div></div>
+                    <section class="panel"><div class="table-wrap"><table><thead><tr><th>From</th><th>Subject</th><th>Message</th><th>Received</th><th>Status</th><th>Action</th></tr></thead><tbody id="admin-contacts-table"></tbody></table></div></section>
+                </section>
+                <section class="dash-view" data-section="notifications" hidden>
+                    <div class="page-heading"><div><h1>Notifications</h1><p>Publish an announcement for all students or target one student.</p></div></div>
+                    <section class="panel"><h2>Create announcement</h2><form id="notification-form" class="form-grid"><div class="field"><label for="notification-title">Title</label><input id="notification-title" name="title" maxlength="160" required></div><div class="field"><label for="notification-student">Student ID (optional)</label><input id="notification-student" name="student_id" type="number" min="1" step="1" inputmode="numeric"></div><div class="field full"><label for="notification-body">Message</label><textarea id="notification-body" name="body" maxlength="2000" required></textarea></div><div class="field full"><button class="btn btn-primary" type="submit">Publish notification</button><p class="message" id="notification-message" role="status"></p></div></form></section>
+                    <section class="panel"><h2>Published notifications</h2><div id="admin-notifications-list"></div></section>
+                </section>
+                <section class="dash-view" data-section="settings" hidden>
+                    <div class="page-heading"><div><h1>Admin settings</h1><p>Update your account display name and password.</p></div></div>
+                    <section class="panel"><h2>Admin profile</h2><form id="admin-profile-form"><div class="field"><label for="admin-display-name">Display name</label><input id="admin-display-name" name="display_name" maxlength="120"></div><button class="btn btn-primary" type="submit">Save display name</button><p class="message" id="admin-profile-message" role="status"></p></form></section>
+                    <section class="panel"><h2>Change password</h2><form id="password-form"><div class="field"><label for="new-password">New password</label><input id="new-password" name="password" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn btn-primary" type="submit">Update password</button><p class="message" id="password-message" role="status"></p></form></section>
+                    <section class="panel"><h2>Account</h2><p class="subtle">Administrator privileges are provisioned outside this browser.</p><button class="btn btn-danger" type="button" data-logout>Log out</button></section>
+                </section>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

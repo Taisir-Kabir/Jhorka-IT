@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Student Dashboard | JHORKA IT</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="dashboard.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+    <script defer src="dashboard-auth.js"></script>
+    <script defer src="student-dashboard.js"></script>
+</head>
+<body data-dashboard-role="student">
+    <main class="dash-login-page" id="dashboard-bootstrap-error" hidden>
+        <section class="login-card" aria-labelledby="bootstrap-error-title">
+            <span class="eyebrow">Connection problem</span>
+            <h1 id="bootstrap-error-title">Dashboard could not start</h1>
+            <p class="subtle">The Supabase JavaScript client did not load. Check your internet or CDN access, then reopen this page over HTTPS or localhost.</p>
+            <div class="login-links"><a href="index.html">Return to website</a><button class="btn btn-primary" type="button" onclick="window.location.reload()">Try again</button></div>
+        </section>
+    </main>
+    <div class="dash-layout" id="dashboard-shell" hidden>
+        <button class="backdrop" id="sidebar-backdrop" aria-label="Close navigation" data-open="false"></button>
+        <aside class="dash-sidebar" id="dashboard-sidebar" data-open="false" aria-label="Student navigation">
+            <a class="brand sidebar-brand" href="index.html"><img src="favicon.svg" alt="">JHORKA IT</a>
+            <span class="sidebar-label">Student space</span>
+            <nav class="sidebar-nav" aria-label="Dashboard sections">
+                <button type="button" data-view="overview" aria-current="page"><span class="nav-icon">⌂</span>Overview</button>
+                <button type="button" data-view="profile"><span class="nav-icon">◉</span>My profile</button>
+                <button type="button" data-view="courses"><span class="nav-icon">▤</span>My courses</button>
+                <button type="button" data-view="applications"><span class="nav-icon">▣</span>My applications</button>
+                <button type="button" data-view="consultancy"><span class="nav-icon">◷</span>My consultancy</button>
+                <button type="button" data-view="notifications"><span class="nav-icon">♧</span>Notifications</button>
+                <button type="button" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
+            </nav>
+            <div class="sidebar-bottom"><div class="sidebar-user"><strong id="sidebar-name">Student</strong><span id="sidebar-email"></span></div></div>
+        </aside>
+        <main class="dash-main">
+            <header class="dash-topbar">
+                <div class="topbar-start"><button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button><p class="topbar-title" id="topbar-title">Student dashboard</p></div>
+                <div class="topbar-actions"><a class="btn btn-secondary" href="index.html">Website</a><button class="btn btn-secondary" type="button" data-logout>Log out</button></div>
+            </header>
+            <div class="dash-content">
+                <p class="message" id="dashboard-message" role="status" aria-live="polite"></p>
+                <section class="dash-view" data-section="overview">
+                    <div class="page-heading"><div><h1 id="welcome-heading">Welcome</h1><p>Your learning and application activity in one place.</p></div></div>
+                    <div class="card-grid">
+                        <article class="stat-card"><span class="stat-label">Enrolled courses</span><strong class="stat-value" id="student-course-count">0</strong></article>
+                        <article class="stat-card"><span class="stat-label">Applications</span><strong class="stat-value" id="student-application-count">0</strong></article>
+                        <article class="stat-card"><span class="stat-label">Latest application</span><strong class="stat-value" id="student-application-status">—</strong></article>
+                        <article class="stat-card"><span class="stat-label">Notifications</span><strong class="stat-value" id="student-notification-count">0</strong></article>
+                    </div>
+                    <div class="split-grid">
+                        <section class="panel"><h2>Student information</h2><div class="profile-grid" id="overview-profile"></div></section>
+                        <section class="panel"><h2>Recent notifications</h2><div id="recent-notifications" class="empty-state">Loading updates…</div></section>
+                    </div>
+                </section>
+                <section class="dash-view" data-section="profile" hidden>
+                    <div class="page-heading"><div><h1>My profile</h1><p>Keep your contact details up to date.</p></div></div>
+                    <section class="panel">
+                        <form id="student-profile-form" class="form-grid">
+                            <div class="field"><label for="profile-name">Full name</label><input id="profile-name" name="full_name" maxlength="120" required></div>
+                            <div class="field"><label for="profile-email">Email</label><input id="profile-email" type="email" readonly></div>
+                            <div class="field"><label for="profile-phone">Phone</label><input id="profile-phone" name="phone" type="tel" maxlength="30"></div>
+                            <div class="field full"><label for="profile-information">Profile information</label><textarea id="profile-information" name="profile_information" maxlength="1000"></textarea></div>
+                            <div class="field full"><button class="btn btn-primary" type="submit">Save profile</button><p class="message" id="profile-message" role="status"></p></div>
+                        </form>
+                    </section>
+                </section>
+                <section class="dash-view" data-section="courses" hidden>
+                    <div class="page-heading"><div><h1>My courses</h1><p>Courses associated with your student account.</p></div></div>
+                    <section class="panel"><div class="table-wrap"><table><thead><tr><th>Course</th><th>Status</th><th>Enrolled</th></tr></thead><tbody id="student-courses-table"></tbody></table></div></section>
+                </section>
+                <section class="dash-view" data-section="applications" hidden>
+                    <div class="page-heading"><div><h1>My applications</h1><p>Track admission decisions and submission dates.</p></div><a class="btn btn-primary" href="index.html#admission">Apply for a course</a></div>
+                    <section class="panel"><div class="table-wrap"><table><thead><tr><th>Application</th><th>Course</th><th>Submitted</th><th>Status</th></tr></thead><tbody id="student-applications-table"></tbody></table></div></section>
+                </section>
+                <section class="dash-view" data-section="consultancy" hidden>
+                    <div class="page-heading"><div><h1>My consultancy</h1><p>Consultation requests connected to your student record.</p></div><a class="btn btn-primary" href="index.html#consultancy">Request a consultation</a></div>
+                    <section class="panel"><div class="table-wrap"><table><thead><tr><th>Request</th><th>Interest</th><th>Appointment</th><th>Status</th></tr></thead><tbody id="student-consultations-table"></tbody></table></div></section>
+                </section>
+                <section class="dash-view" data-section="notifications" hidden>
+                    <div class="page-heading"><div><h1>Notifications</h1><p>Announcements and important student updates.</p></div></div>
+                    <div id="student-notifications-list"></div>
+                </section>
+                <section class="dash-view" data-section="settings" hidden>
+                    <div class="page-heading"><div><h1>Settings</h1><p>Manage your account and password.</p></div></div>
+                    <section class="panel"><h2>Change password</h2><form id="password-form"><div class="field"><label for="new-password">New password</label><input id="new-password" name="password" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn btn-primary" type="submit">Update password</button><p class="message" id="password-message" role="status"></p></form></section>
+                    <section class="panel"><h2>Account</h2><p class="subtle">Your role and student record are managed by JHORKA IT.</p><button class="btn btn-danger" type="button" data-logout>Log out</button></section>
+                </section>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

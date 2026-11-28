@@ -17,7 +17,12 @@ const IMG = { "about": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy
             { id: 'cyber', t: 'Cybersecurity Basics', c: 'Security', l: 'Beginner', d: '8 weeks', f: 'Fee: placeholder', s: 'Understand threats and protect systems.', pre: 'Networking basics helpful', learn: ['Common threats', 'Safe practices', 'Basic hardening'], mods: ['Threat landscape', 'Passwords & access', 'Network security', 'Case studies'], car: ['Security analyst (junior)', 'IT support'] },
             { id: 'career', t: 'Career Readiness for IT', c: 'Career', l: 'All levels', d: '4 weeks', f: 'Fee: placeholder', s: 'CV, portfolio and interview preparation.', pre: 'None', learn: ['Write a strong CV', 'Build a portfolio', 'Interview confidently'], mods: ['CV', 'Portfolio', 'Interviews', 'Mock interviews'], car: ['Any IT entry role'] }];
         const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-        const card = c => `<article class="card"><img class="thumb" src="${IMG['courses/' + c.id]}" alt="${c.t} course banner" loading="lazy"><span class="tag">${c.c}</span><h3>${c.t}</h3><p>${c.s}</p><div class="meta"><span>${c.d}</span><span>${c.l}</span><span>${c.f}</span></div><a class="btn btn-primary" href="#course-details?id=${c.id}">View Details</a></article>`;
+        let visibleCourses = COURSES;
+        let courseCatalogLoaded = false;
+        const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[character]);
+        const card = c => `<article class="card"><img class="thumb" src="${IMG['courses/' + (c.imageId || c.id)] || IMG['courses/career']}" alt="${escapeHtml(c.t)} course banner" loading="lazy"><span class="tag">${escapeHtml(c.c)}</span><h3>${escapeHtml(c.t)}</h3><p>${escapeHtml(c.s)}</p><div class="meta"><span>${escapeHtml(c.d)}</span><span>${escapeHtml(c.l)}</span><span>${escapeHtml(c.f)}</span></div><a class="btn btn-primary" href="#course-details?id=${encodeURIComponent(c.id)}">View Details</a></article>`;
         // nav
         const tg = $('.nav-toggle'), nl = $('.nav-links');
         const closeNav = () => {
@@ -60,23 +65,102 @@ const IMG = { "about": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy
         });
         // back to top
         const tt = $('#toTop'); addEventListener('scroll', () => tt.classList.toggle('show', scrollY > 400)); tt.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
-        // featured
-        const fc = $('#featured-courses'); if (fc) fc.innerHTML = COURSES.slice(0, 3).map(card).join('');
+        const fc = $('#featured-courses');
+        const renderFeaturedCourses = () => {
+            if (!fc) return;
+            fc.innerHTML = visibleCourses.length
+                ? visibleCourses.slice(0, 3).map(card).join('')
+                : '<p class="center">No courses are currently published.</p>';
+        };
+        renderFeaturedCourses();
         // courses list
         const grid = $('#course-grid');
+        let drawCourseList = () => {};
         if (grid) {
             let cat = 'All'; const q = $('#search');
-            const draw = () => { const k = q.value.toLowerCase(); const r = COURSES.filter(c => (cat == 'All' || c.c == cat) && (c.t + c.s).toLowerCase().includes(k)); grid.innerHTML = r.map(card).join(''); $('#no-results').hidden = r.length > 0 };
-            q.oninput = draw; $$('.chip').forEach(b => b.onclick = () => { $$('.chip').forEach(x => x.classList.remove('active')); b.classList.add('active'); cat = b.dataset.cat; draw() }); draw()
+            drawCourseList = () => { const k = q.value.toLowerCase(); const r = visibleCourses.filter(c => (cat === 'All' || c.c === cat) && (c.t + c.s).toLowerCase().includes(k)); grid.innerHTML = r.map(card).join(''); $('#no-results').hidden = r.length > 0 };
+            q.oninput = drawCourseList; $$('.chip').forEach(b => b.onclick = () => { $$('.chip').forEach(x => x.classList.remove('active')); b.classList.add('active'); cat = b.dataset.cat; drawCourseList() }); drawCourseList()
         }
         // details
         function renderDetails() {
-            const c = COURSES.find(x => x.id == (location.hash.split('id=')[1] || '')) || COURSES[0];
-            $('#cd-title').textContent = c.t; $('#cd-thumb').src = IMG['courses/' + c.id]; $('#cd-sub').textContent = c.s; $('#cd-overview').textContent = c.s + ' This course is project-based and taught by JHORKA IT instructors.';
+            const requestedId = new URLSearchParams(location.hash.split('?')[1] || '').get('id') || '';
+            const c = visibleCourses.find(x => x.id === requestedId) || (courseCatalogLoaded ? visibleCourses[0] : COURSES[0]);
+            if (!c) {
+                $('#cd-title').textContent = 'No published courses available';
+                $('#cd-thumb').removeAttribute('src');
+                $('#cd-sub').textContent = 'Please check back soon or contact JHORKA IT.';
+                $('#cd-overview').textContent = '';
+                $('#cd-dur').textContent = '—'; $('#cd-level').textContent = '—'; $('#cd-fee').textContent = '—'; $('#cd-pre').textContent = '—';
+                $('#cd-learn').replaceChildren(); $('#cd-careers').replaceChildren(); $('#cd-modules').replaceChildren();
+                return;
+            }
+            $('#cd-title').textContent = c.t; $('#cd-thumb').src = IMG['courses/' + (c.imageId || c.id)] || IMG['courses/career']; $('#cd-sub').textContent = c.s; $('#cd-overview').textContent = c.s + ' This course is project-based and taught by JHORKA IT instructors.';
             $('#cd-dur').textContent = c.d; $('#cd-level').textContent = c.l; $('#cd-fee').textContent = c.f; $('#cd-pre').textContent = c.pre;
             $('#cd-learn').innerHTML = c.learn.map(x => `<li>${x}</li>`).join(''); $('#cd-careers').innerHTML = c.car.map(x => `<li>${x}</li>`).join('');
             $('#cd-modules').innerHTML = c.mods.map((m, i) => `<div class="acc-item"><button class="acc-btn" aria-expanded="false">Module ${i + 1}: ${m}</button><div class="acc-panel"><p>Topics, exercises and a short assessment (placeholder outline).</p></div></div>`).join('');
-        } renderDetails(); addEventListener('hashchange', renderDetails);
+        }
+        renderDetails(); addEventListener('hashchange', renderDetails);
+
+        async function loadPublishedCourses() {
+            const { data, error } = await supabaseClient
+                .from('courses')
+                .select('id, title, description, duration, level, fee')
+                .eq('is_published', true)
+                .eq('is_archived', false)
+                .order('id');
+            if (error) {
+                console.error('Published course catalog could not be loaded; showing the saved catalog.', error);
+                return;
+            }
+
+            const seenTitles = new Set();
+            visibleCourses = (data || []).reduce((result, course) => {
+                const title = String(course.title || '').trim();
+                const normalizedTitle = title.toLowerCase();
+                if (!title || seenTitles.has(normalizedTitle)) return result;
+                seenTitles.add(normalizedTitle);
+                const existing = COURSES.find(item => item.t.toLowerCase() === normalizedTitle);
+                const details = {
+                    databaseId: course.id,
+                    ...(course.description ? { s: course.description } : {}),
+                    ...(course.duration ? { d: course.duration } : {}),
+                    ...(course.level ? { l: course.level } : {}),
+                    ...(course.fee !== null && course.fee !== undefined ? { f: `Fee: ${course.fee}` } : {})
+                };
+                result.push(existing
+                    ? { ...existing, ...details }
+                    : {
+                        id: `db-${course.id}`,
+                        imageId: 'career',
+                        t: title,
+                        c: 'Career',
+                        l: 'Details on request',
+                        d: 'Ask us',
+                        f: 'Contact us for fees',
+                        s: 'Course details are available from the JHORKA IT team.',
+                        pre: 'Contact us for details',
+                        learn: [],
+                        mods: [],
+                        car: [],
+                        ...details
+                    });
+                return result;
+            }, []);
+            courseCatalogLoaded = true;
+            renderFeaturedCourses();
+            drawCourseList();
+            renderDetails();
+
+            const admissionCourse = $('#admit-course');
+            if (admissionCourse) {
+                admissionCourse.replaceChildren(new Option('Choose...', ''));
+                visibleCourses.forEach(course => admissionCourse.add(new Option(course.t, course.t)));
+            }
+        }
+
+        loadPublishedCourses().catch(error => {
+            console.error('Published course catalog request failed; showing the saved catalog.', error);
+        });
         // accordion
         $$('.acc').forEach(a => a.addEventListener('click', e => {
             const b = e.target.closest('.acc-btn'); if (!b) return; const i = b.parentElement, o = !i.classList.contains('open'), p = $('.acc-panel', i);
@@ -175,6 +259,21 @@ const IMG = { "about": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy
             form.querySelectorAll('.err').forEach(error => { error.textContent = ''; });
         }
 
+        async function getLinkedStudentId() {
+            const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+            if (sessionError) throw sessionError;
+            const user = sessionData.session?.user;
+            if (!user || user.app_metadata?.role !== 'student') return null;
+
+            const { data, error } = await supabaseClient
+                .from('students')
+                .select('id')
+                .eq('auth_user_id', user.id)
+                .maybeSingle();
+            if (error) throw error;
+            return data?.id ?? null;
+        }
+
         document.querySelectorAll('form[data-validate]').forEach(form => {
             const validate = setupFormValidation(form);
             const button = form.querySelector('button[type="submit"]');
@@ -203,6 +302,7 @@ const IMG = { "about": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy
 
                     if (form.id === 'admit') {
                         const courseName = form.elements.course.value;
+                        const studentId = await getLinkedStudentId();
                         const { data: course, error: courseError } = await supabaseClient
                             .from('courses')
                             .select('id')
@@ -220,11 +320,13 @@ const IMG = { "about": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy
                                 phone: form.elements.phone.value.trim(),
                                 course_id: course.id,
                                 mode: form.elements.mode.value,
-                                notes: form.elements.message.value.trim()
+                                notes: form.elements.message.value.trim(),
+                                student_id: studentId
                             });
 
                         if (error) throw error;
                     } else if (form.id === 'consult') {
+                        const studentId = await getLinkedStudentId();
                         const { error } = await supabaseClient
                             .from('consultations')
                             .insert({
@@ -232,7 +334,8 @@ const IMG = { "about": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy
                                 email,
                                 phone: form.elements.phone.value.trim(),
                                 interest: form.elements.interest.value,
-                                message: form.elements.message.value.trim()
+                                message: form.elements.message.value.trim(),
+                                student_id: studentId
                             });
 
                         if (error) throw error;
