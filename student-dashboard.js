@@ -189,6 +189,13 @@
         renderApplications(applications, courseTitles);
         renderConsultations(consultations);
         renderNotifications(notifications);
+        const { error: accountActivationError } = await client.functions.invoke('admission-accounts', {
+            body: { action: 'activate' }
+        });
+        if (accountActivationError) {
+            console.error('Student account status activation failed:', accountActivationError);
+            showMessage($('#dashboard-message'), 'Your dashboard is available, but the account status could not be refreshed. Contact the administrator if this continues.', 'error');
+        }
 
         $('#student-profile-form').addEventListener('submit', async event => {
             event.preventDefault();

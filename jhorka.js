@@ -321,7 +321,7 @@ const IMG = { "about": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy
                                 course_id: course.id,
                                 mode: form.elements.mode.value,
                                 notes: form.elements.message.value.trim(),
-                                student_id: studentId
+                                ...(studentId !== null ? { student_id: studentId } : {})
                             });
 
                         if (error) throw error;

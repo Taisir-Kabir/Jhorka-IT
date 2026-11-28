@@ -23,6 +23,29 @@
         badge.classList.add(String(value || 'pending').toLowerCase().replace(/[^a-z-]/g, ''));
         return badge;
     };
+    const accountStatusLabel = value => ({
+        pending: 'Pending',
+        processing: 'Creating account',
+        account_created: 'Account created',
+        invitation_sent: 'Invitation sent',
+        failed: 'Failed',
+        active: 'Active'
+    }[value] || 'Pending');
+    const accountErrorLabel = value => ({
+        invalid_admission_data: 'Application name, email or phone is invalid.',
+        duplicate_student_records: 'Duplicate student records need admin review.',
+        student_identity_mismatch: 'The application does not match the existing student record.',
+        student_account_already_linked: 'This student record is linked to another account.',
+        admission_not_approvable: 'Only pending or approved applications can be processed.',
+        approval_in_progress: 'Account setup is already running. Refresh and retry shortly.',
+        existing_admin_account: 'This email belongs to an administrator.',
+        existing_account_role_conflict: 'This email belongs to an account with another role.',
+        existing_account_unverified_role: 'This existing account has no trusted student role.',
+        invitation_failed: 'Invitation email could not be sent; check Auth SMTP and retry.',
+        recovery_email_failed: 'Password setup email failed; check Auth SMTP and retry.',
+        profile_link_failed: 'Student profile linking failed; retry after checking the migration.',
+        account_setup_failed: 'Account setup failed; retry or contact technical support.'
+    }[value] || 'Account setup failed; retry or contact technical support.');
     const cell = (row, value) => row.append(create('td', display(value)));
     const setEmpty = (body, columns, message) => {
         const row = create('tr');
@@ -128,7 +151,7 @@
     function renderAdmissions() {
         const body = $('#admin-admissions-table');
         body.replaceChildren();
-        if (!admissions.length) return setEmpty(body, 6, 'No applications were found.');
+        if (!admissions.length) return setEmpty(body, 7, 'No applications were found.');
         admissions.forEach(application => {
             const row = create('tr');
             cell(row, `#${application.id}`);
@@ -139,10 +162,33 @@
             const state = create('td');
             state.append(statusBadge(application.status));
             row.append(state);
+            const accountState = create('td');
+            accountState.append(statusBadge(accountStatusLabel(application.account_status || 'pending')));
+            if (application.account_status_error) {
+                accountState.append(create('small', accountErrorLabel(application.account_status_error), 'subtle'));
+            }
+            row.append(accountState);
+            const accountStateValue = application.account_status || 'pending';
+            const approveLabel = accountStateValue === 'failed' || accountStateValue === 'account_created'
+                ? 'Retry invitation'
+                : accountStateValue === 'active'
+                ? 'Active'
+                : accountStateValue === 'invitation_sent'
+                ? 'Invitation sent'
+                : accountStateValue === 'processing'
+                ? 'Creating account…'
+                : 'Approve + invite';
+            const approveButton = makeButton(approveLabel, 'btn-secondary', () => approveAdmission(application, approveButton));
+            approveButton.disabled = ['active', 'invitation_sent', 'processing'].includes(accountStateValue);
+            const decisionLocked = ['processing', 'active', 'invitation_sent', 'account_created'].includes(accountStateValue);
+            const rejectButton = makeButton('Reject', 'btn-danger', () => updateAdmission(application, 'rejected'));
+            const pendingButton = makeButton('Pending', 'btn-secondary', () => updateAdmission(application, 'pending'));
+            rejectButton.disabled = decisionLocked;
+            pendingButton.disabled = decisionLocked;
             actions(row, [
-                makeButton('Approve', 'btn-secondary', () => updateAdmission(application, 'approved')),
-                makeButton('Reject', 'btn-danger', () => updateAdmission(application, 'rejected')),
-                makeButton('Pending', 'btn-secondary', () => updateAdmission(application, 'pending'))
+                approveButton,
+                rejectButton,
+                pendingButton
             ]);
             body.append(row);
         });
@@ -259,10 +305,56 @@
     }
 
     function updateAdmission(application, nextStatus) {
+        if (
+            nextStatus !== 'approved' &&
+            ['processing', 'account_created', 'invitation_sent', 'active'].includes(application.account_status)
+        ) {
+            showMessage($('#dashboard-message'), 'This application already has a student account. Contact the administrator before changing its admission decision.', 'error');
+            return;
+        }
         runAction(document.activeElement, `Application #${application.id} updated`, async () => {
             const { error } = await client.from('admissions').update({ status: nextStatus }).eq('id', application.id);
             if (error) throw error;
         });
+    }
+
+    async function functionErrorMessage(error) {
+        const context = error?.context;
+        if (context && typeof context.json === 'function') {
+            try {
+                const body = await context.json();
+                if (typeof body?.error === 'string') return body.error;
+            } catch (parseError) {
+                console.error('Unable to parse the account function error response:', parseError);
+            }
+        }
+        return error?.message || 'Account setup failed. Please retry.';
+    }
+
+    async function approveAdmission(application, button) {
+        const originalLabel = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Creating account…';
+        try {
+            const { data, error } = await client.functions.invoke('admission-accounts', {
+                body: { action: 'approve', admissionId: String(application.id) }
+            });
+            if (error) throw new Error(await functionErrorMessage(error));
+            if (!data?.ok) throw new Error(data?.error || 'Account setup did not complete.');
+            await refresh();
+            showMessage($('#dashboard-message'), data.message || 'Student account invitation sent.', 'success');
+        } catch (error) {
+            console.error(`Admission #${application.id} account setup failed:`, error);
+            try {
+                await refresh();
+            } catch (refreshError) {
+                console.error('Could not refresh account status after the failed invitation:', refreshError);
+            }
+            showMessage($('#dashboard-message'), error.message || 'Account setup failed. Please retry.', 'error');
+        } finally {
+            button.textContent = originalLabel;
+            button.disabled = false;
+        }
     }
 
     function updateConsultation(request, appointment, nextStatus) {

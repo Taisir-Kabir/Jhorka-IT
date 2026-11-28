@@ -30,10 +30,11 @@ draft is aligned to the column list provided for the existing `students`,
 the existing `reviews` and `subscribers` security setup. It adds
 `students.profile_information`, student/Auth ownership links, application and
 consultancy links, enrollment and notification tables, contact read state,
-course publication state, and application status history. It has not been run
-against the live database. Back up the database and verify the full existing
-RLS policies, grants, foreign keys, and identity sequences before running the
-draft in the Supabase SQL editor.
+course publication state, and application status history. The project owner
+confirmed that this foundation migration was applied to the current Supabase
+project; do not run it again. Back up the database and verify the full
+existing RLS policies, grants, foreign keys, and identity sequences before
+applying any further migration.
 
 After applying a reviewed migration:
 
@@ -51,3 +52,78 @@ After applying a reviewed migration:
 The public course listing uses published, non-archived database courses after
 the migration is applied. If that request fails, it keeps the original
 hard-coded catalog visible rather than breaking the public site.
+
+### Admission approval and student invitations
+
+The admin approval workflow uses the Edge Function in
+`supabase/functions/admission-accounts/index.ts`. It verifies the caller's
+access token and trusted `app_metadata.role`, creates or reuses only a student
+Auth account, links `profiles.id`, `students.auth_user_id`, and
+`admissions.student_id`, then marks the application approved after the email
+operation and profile link succeed. Duplicate clicks do not send another
+invitation. Failed attempts can be retried from Admission Management.
+
+Before deploying the function:
+
+1. Back up the database. Since the dashboard foundation migration is already
+   applied, review and run
+   `supabase/drafts/20261128_admission_account_invitations.sql` in the Supabase
+   SQL Editor. It is additive and does not delete admissions or student rows.
+   The migration limits browser INSERT grants to the existing public-form
+   fields and adds a restrictive policy requiring all account-management
+   fields to remain at their pending/NULL defaults; service-role function
+   operations are not revoked.
+2. Set the Supabase Auth **Site URL** to
+   `https://taisir-kabir.github.io/Jhorka-IT`.
+3. Add this exact Auth **Redirect URL**:
+   `https://taisir-kabir.github.io/Jhorka-IT/student-login.html?flow=set-password`
+   For local testing, also allow the matching localhost URL, for example
+   `http://localhost:5500/student-login.html?flow=set-password`.
+4. Configure Supabase Auth email/SMTP delivery before testing invitations.
+   Existing student accounts are sent a password recovery email; new accounts
+   receive a Supabase invitation. The setup page accepts either callback.
+5. From PowerShell in the repository root, install/link the Supabase CLI and
+   deploy the function:
+
+   ```powershell
+   supabase login
+   supabase link --project-ref xgtmvlmuyeswrcrxhcad
+   supabase secrets set STUDENT_SETUP_REDIRECT_URL="https://taisir-kabir.github.io/Jhorka-IT/student-login.html?flow=set-password" ALLOWED_ORIGINS="https://taisir-kabir.github.io" ALLOW_LOCAL_REDIRECTS=false
+   supabase functions deploy admission-accounts --project-ref xgtmvlmuyeswrcrxhcad
+   ```
+
+   Supabase supplies `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS`, and
+   `SUPABASE_SECRET_KEYS` to hosted Edge Functions. The function reads the
+   default publishable/secret keys, with legacy environment-name fallback.
+   Never put a secret/service-role key in GitHub, website files, or frontend
+   secrets. Add
+   `http://localhost:5500` to `ALLOWED_ORIGINS` only while local testing.
+6. Deploy the website to GitHub Pages after the SQL and function are ready.
+
+The account function matches an existing student row using both normalized
+email and full name, never email alone. Ambiguous or conflicting records stop
+for manual verification rather than linking the wrong person. On a student's
+first successful dashboard login, the function marks their approved admission
+account as active. A newly invited Auth user receives a server-managed
+`app_metadata.jhorka_admission_ids` link before the database account-link step;
+this lets a retry verify the same admission after a failed link write without
+resending the invitation or promoting an unrelated account.
+
+For local Edge Function development, start the local Supabase stack and serve
+the function with an untracked `supabase/functions/.env` containing local
+`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
+`STUDENT_SETUP_REDIRECT_URL=http://localhost:5500/student-login.html?flow=set-password`,
+`ALLOWED_ORIGINS=http://localhost:5500`, and `ALLOW_LOCAL_REDIRECTS=true`.
+Then run `supabase start` and
+`supabase functions serve admission-accounts --env-file supabase/functions/.env`.
+Use only keys printed for the local stack; never copy production secret keys
+into that file or commit it. The current
+website client is configured for the hosted Supabase project, so a full local
+browser test also needs a deliberately configured local client; do not replace
+the production URL/key in the deployed site. Use a disposable local Auth
+account and local admission record.
+
+Test with a disposable application and account before production use: new
+invite and password setup; duplicate approval; existing student recovery;
+admin-email conflict; invalid application email; SMTP/function failure and
+retry; student/admin role separation; and preservation of old admission rows.

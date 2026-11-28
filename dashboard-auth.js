@@ -153,40 +153,85 @@
         const form = document.getElementById('login-form');
         if (!form) return;
         const message = document.getElementById('login-message');
+        const setupForm = document.getElementById('password-setup-form');
+        const setupFlow = role === 'student' &&
+            new URLSearchParams(window.location.search).get('flow') === 'set-password';
         const { data, error } = await client.auth.getSession();
         if (error) {
             showMessage(message, 'Unable to check your sign-in session. Please reload and try again.', 'error');
             console.error('Session check failed:', error);
             return;
         }
-        
-if (data.session) {
-    const { data: userData, error: userError } = await client.auth.getUser();
 
-    if (userError) {
-        showMessage(message, 'Unable to verify your account. Please try again.', 'error');
-        console.error('User verification failed:', userError);
-        return;
-    }
+        if (setupFlow) {
+            if (!data.session) {
+                showMessage(message, 'This invitation or password setup link is invalid or expired. Ask the administrator to resend it.', 'error');
+                return;
+            }
+            const { data: userData, error: userError } = await client.auth.getUser();
+            if (userError) {
+                showMessage(message, 'Unable to verify your account. Please request a new setup email.', 'error');
+                console.error('Invitation user verification failed:', userError);
+                return;
+            }
+            if (userData.user?.app_metadata?.role !== 'student') {
+                const { error: signOutError } = await client.auth.signOut();
+                if (signOutError) console.error('Invalid invitation session sign out failed:', signOutError);
+                showMessage(message, 'This link is not for a student account.', 'error');
+                return;
+            }
 
-    const actualRole = userData.user?.app_metadata?.role;
-
-    if (actualRole === role) {
-        window.location.replace(routes[role].dashboard);
-        return;
-    }
-
-    if (actualRole !== role) {
-        const { error: signOutError } = await client.auth.signOut();
-
-        if (signOutError) {
-            console.error('Session sign out failed:', signOutError);
-            showMessage(message, 'Unable to switch accounts. Please try again.', 'error');
+            form.hidden = true;
+            setupForm.hidden = false;
+            document.getElementById('login-title').textContent = 'Set your password';
+            const setupMessage = document.getElementById('password-setup-message');
+            setupForm.addEventListener('submit', async event => {
+                event.preventDefault();
+                const password = setupForm.elements.password.value;
+                const confirmation = setupForm.elements.password_confirm.value;
+                if (password.length < 8 || password.length > 128) {
+                    showMessage(setupMessage, 'Use a password between 8 and 128 characters.', 'error');
+                    return;
+                }
+                if (password !== confirmation) {
+                    showMessage(setupMessage, 'The passwords do not match.', 'error');
+                    return;
+                }
+                const button = setupForm.querySelector('button[type="submit"]');
+                button.disabled = true;
+                showMessage(setupMessage, 'Saving your password…');
+                try {
+                    const { error: updateError } = await client.auth.updateUser({ password });
+                    if (updateError) throw updateError;
+                    window.location.replace(routes.student.dashboard);
+                } catch (updateError) {
+                    console.error('Student password setup failed:', updateError);
+                    showMessage(setupMessage, 'Unable to set the password. The setup link may have expired; request a new email and try again.', 'error');
+                    button.disabled = false;
+                }
+            });
             return;
         }
-    }
-}
 
+        if (data.session) {
+            const { data: userData, error: userError } = await client.auth.getUser();
+            if (userError) {
+                showMessage(message, 'Unable to verify your account. Please try again.', 'error');
+                console.error('User verification failed:', userError);
+                return;
+            }
+            const actualRole = userData.user?.app_metadata?.role;
+            if (actualRole === role) {
+                window.location.replace(routes[role].dashboard);
+                return;
+            }
+            const { error: signOutError } = await client.auth.signOut();
+            if (signOutError) {
+                console.error('Session sign out failed:', signOutError);
+                showMessage(message, 'Unable to switch accounts. Please try again.', 'error');
+                return;
+            }
+        }
 
         form.addEventListener('submit', async event => {
             event.preventDefault();

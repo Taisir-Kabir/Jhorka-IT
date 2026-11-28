@@ -1,0 +1,4 @@
+project_id = "jhorka-it"
+
+[functions.admission-accounts]
+verify_jwt = true
