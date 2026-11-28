@@ -2,7 +2,7 @@
     'use strict';
 
     const SUPABASE_URL = 'https://xgtmvlmuyeswrcrxhcad.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_SRafhdzD54Ft_PpMtCCKJg_1cq27_B_T';
+    const SUPABASE_KEY = 'sb_publishable_SRafhdzD54Ft_PpMtCCKJg_1cq27B_T';
     const role = document.body.dataset.loginRole || document.body.dataset.dashboardRole;
     const unavailableMessage = 'Supabase sign-in could not start because its JavaScript client did not load. Check your internet/CDN access and reopen this page over HTTPS or localhost.';
     document.querySelectorAll('[data-password-toggle]').forEach(toggle => {
