@@ -54,6 +54,7 @@ const safeErrors: Record<string, string> = {
   existing_account_role_conflict: "An existing account with another role cannot be converted into a student account.",
   existing_account_unverified_role: "An existing account has no trusted student role and cannot be promoted automatically.",
   auth_directory_unavailable: "Could not safely check existing accounts. Please retry shortly.",
+  account_migration_required: "The admission account database migration is missing or not yet available. Ask the administrator to apply it, then retry.",
   invitation_failed: "The invitation could not be sent. Check Supabase Auth email/SMTP settings, then retry.",
   recovery_email_failed: "The student account exists, but its password setup email could not be sent. Check Supabase Auth email/SMTP settings, then retry.",
   profile_link_failed: "The account was created, but the student profile could not be linked. Retry after checking the database migration.",
@@ -258,6 +259,13 @@ Deno.serve(async (request) => {
     );
     if (claimError) {
       console.error("Admission account claim failed:", claimError.message);
+      if (claimError.code === "PGRST202" || claimError.code === "42883") {
+        throw new WorkflowError(
+          "account_migration_required",
+          safeErrors.account_migration_required,
+          503,
+        );
+      }
       throw new WorkflowError(
         "setup_in_progress",
         safeErrors.setup_in_progress,

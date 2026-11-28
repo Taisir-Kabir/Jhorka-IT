@@ -73,6 +73,8 @@ Before deploying the function:
    fields and adds a restrictive policy requiring all account-management
    fields to remain at their pending/NULL defaults; service-role function
    operations are not revoked.
+   If approval reports that the account database migration is missing, verify
+   this SQL migration completed successfully before retrying.
 2. Set the Supabase Auth **Site URL** to
    `https://taisir-kabir.github.io/Jhorka-IT`.
 3. Add this exact Auth **Redirect URL**:
